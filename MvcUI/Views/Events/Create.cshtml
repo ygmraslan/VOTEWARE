@@ -1,0 +1,45 @@
+@model EventForAddDto
+@{
+    ViewData["Title"] = "New event";
+    const int rows = 6;
+}
+<div class="panel form-panel">
+    <h1 class="mb-3">New event</h1>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="EventName" class="form-label"></label>
+            <input asp-for="EventName" class="form-control" />
+            <span asp-validation-for="EventName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Deadline" class="form-label"></label>
+            <input asp-for="Deadline" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <span asp-validation-for="Deadline" class="text-danger"></span>
+        </div>
+        <fieldset class="mb-3">
+            <legend class="fs-6">Suggested dates</legend>
+            <p class="form-text mt-0">Fill in at least two. Voting must end before the first one.</p>
+            <div class="row g-2">
+                @for (var i = 0; i < rows; i++)
+                {
+                    <div class="col-sm-6">
+                        <input type="datetime-local" name="Dates[@i]" aria-label="Date @(i + 1)" class="form-control" required="@(i < 2)"
+                               value="@(i < Model.Dates.Count ? Model.Dates[i]?.ToString("yyyy-MM-ddTHH:mm") : null)" />
+                    </div>
+                }
+            </div>
+        </fieldset>
+        <button class="btn btn-brand">Create event</button>
+        <a class="btn btn-outline-dark" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,18 +1,11 @@
-﻿using System;
 using Core.Utilities.Results;
-using Entities.Concrete;
+using Entities.Dtos;
 
 namespace Business.Abstract
 {
-	public interface IDateService
-	{
-        IDataResult<Date> GetById(int dateId);
-
-        IDataResult<List<Date>> GetList();
-
-        IResult Add(Date date);
-        IResult Delete(Date date);
-        IResult Update(Date date);
+    public interface IDateService
+    {
+        IResult Add(DateForAddDto dto, CurrentUser currentUser);
+        IResult Delete(int dateId, CurrentUser currentUser);
     }
 }
-

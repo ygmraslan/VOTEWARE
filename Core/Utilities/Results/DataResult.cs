@@ -1,19 +1,12 @@
-﻿using System;
 namespace Core.Utilities.Results
 {
-	public class DataResult<T>:Result,IDataResult<T>
-	{
-        public DataResult(T data,bool success) : base(success)
+    public class DataResult<T> : Result, IDataResult<T>
+    {
+        public DataResult(T? data, ErrorType error, string message) : base(error, message)
         {
             Data = data;
         }
 
-        public DataResult(T data,bool success, string message) : base(success, message)
-        {
-            Data = data;
-        }
-
-        public T Data { get; }
+        public T? Data { get; }
     }
 }
-

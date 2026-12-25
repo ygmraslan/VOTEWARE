@@ -1,18 +1,11 @@
-﻿using System;
 using Core.Utilities.Results;
-using Entities.Concrete;
+using Entities.Dtos;
 
 namespace Business.Abstract
 {
-	public interface IVoteService
-	{
-        IDataResult<Vote> GetById(int voteId);
-
-        IDataResult<List<Vote>> GetList();
-
-        IResult Add(Vote vote);
-        IResult Delete(Vote vote);
-        IResult Update(Vote vote);
+    public interface IVoteService
+    {
+        IResult Save(VotesForSaveDto dto, CurrentUser currentUser);
+        IResult Delete(int eventId, CurrentUser currentUser);
     }
 }
-

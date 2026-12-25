@@ -1,48 +1,53 @@
-﻿using System;
 using Business.Abstract;
 using Business.Contants;
 using Core.Utilities.Results;
 using DataAccess.Abstract;
-using DataAccess.Concrete.EntityFramework;
-using Entities.Concrete;
+using Entities.Dtos;
 
 namespace Business.Concrete
 {
     public class VoteManager : IVoteService
     {
-        private IVoteDal _voteDal;
-        public VoteManager(IVoteDal voteDal)
+        private readonly IVoteDal _voteDal;
+        private readonly IEventDal _eventDal;
+        private readonly IDateDal _dateDal;
+
+        public VoteManager(IVoteDal voteDal, IEventDal eventDal, IDateDal dateDal)
         {
             _voteDal = voteDal;
+            _eventDal = eventDal;
+            _dateDal = dateDal;
         }
 
-        public IResult Add(Vote vote)
+        public IResult Save(VotesForSaveDto dto, CurrentUser currentUser)
         {
-            _voteDal.Add(vote);
+            var error = CheckOpen(dto.EventID);
+            if (error != null) return error;
+
+            // Etkinliğin her tarihi için tam olarak bir yanıt gerekir
+            var dateIds = _dateDal.GetList(d => d.EventID == dto.EventID).Select(d => d.DateID).Order();
+            if (!dto.Votes.Select(v => v.DateID).Order().SequenceEqual(dateIds))
+                return new ErrorResult(Messages.VoteIncomplete);
+
+            _voteDal.SaveAll(currentUser.UserID, dto.Votes.ToDictionary(v => v.DateID, v => v.Choice));
             return new SuccessResult(Messages.VoteAdded);
         }
 
-        public IResult Delete(Vote vote)
+        public IResult Delete(int eventId, CurrentUser currentUser)
         {
-            _voteDal.Delete(vote);
-            return new SuccessResult(Messages.VoteDeleted);
+            var error = CheckOpen(eventId);
+            if (error != null) return error;
+
+            return _voteDal.DeleteAll(eventId, currentUser.UserID) == 0
+                ? new ErrorResult(Messages.VoteNotFound, ErrorType.NotFound)
+                : new SuccessResult(Messages.VoteDeleted);
         }
 
-        public IDataResult<Vote> GetById(int voteId)
+        private IResult? CheckOpen(int eventId)
         {
-            return new SuccessDataResult<Vote>(_voteDal.Get(v=> v.VoteID == voteId));
-        }
-
-        public IDataResult<List<Vote>> GetList()
-        {
-            return new SuccessDataResult<List<Vote>>(_voteDal.GetList().ToList());
-        }
-
-        public IResult Update(Vote vote)
-        {
-            _voteDal.Update(vote);
-            return new SuccessResult(Messages.VoteUpdated);
+            var @event = _eventDal.Get(e => e.EventID == eventId);
+            if (@event == null) return new ErrorResult(Messages.EventNotFound, ErrorType.NotFound);
+            return @event.Deadline <= DateTime.Now ? new ErrorResult(Messages.VotingClosed) : null;
         }
     }
 }
-

@@ -1,0 +1,125 @@
+@model EventDetailDto
+@{
+    ViewData["Title"] = Model.EventName;
+    var canManage = (bool)ViewData["CanManage"]!;
+    var myVote = Model.Voters?.FirstOrDefault(v => v.UserID == (int?)ViewData["UserID"]);
+    const string format = "ddd d MMM yyyy, HH:mm";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <h1>@Model.EventName</h1>
+    @if (canManage)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-dark btn-sm" asp-action="Edit" asp-route-id="@Model.EventID">Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.EventID" method="post" onsubmit="return confirm('Delete this event and all its votes?')">
+                <button class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    }
+</div>
+<p>@Model.Description</p>
+<p class="text-muted">
+    Organised by @Model.Owner &middot;
+    <span class="status @(Model.IsOpen ? "status-open" : "")">@(Model.IsOpen ? "Voting open until" : "Voting ended on") @Model.Deadline.ToString("d MMM yyyy, HH:mm")</span>
+</p>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <h2>Results</h2>
+            @foreach (var date in Model.Dates)
+            {
+                var total = Math.Max(1, date.Yes + date.Maybe + date.No);
+                <div class="result">
+                    <div class="d-flex justify-content-between">
+                        <strong>@date.StartsAt.ToString(format)</strong>
+                        @if (date.IsBest)
+                        {
+                            <span class="status status-open">Best so far</span>
+                        }
+                    </div>
+                    <div class="bar" aria-hidden="true">
+                        <div class="bar-yes" style="width: @(date.Yes * 100 / total)%"></div>
+                        <div class="bar-maybe" style="width: @(date.Maybe * 100 / total)%"></div>
+                        <div class="bar-no" style="width: @(date.No * 100 / total)%"></div>
+                    </div>
+                    <small>@date.Yes yes, @date.Maybe maybe, @date.No no</small>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <h2>Your vote</h2>
+            @if (!Model.IsOpen)
+            {
+                <p>Voting for this event has ended.</p>
+            }
+            else if (!User.Identity!.IsAuthenticated)
+            {
+                <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", new { id = Model.EventID })">Login</a> to vote and to see who voted.</p>
+            }
+            else
+            {
+                <form asp-action="Vote" method="post">
+                    <input type="hidden" name="EventID" value="@Model.EventID" />
+                    @for (var i = 0; i < Model.Dates.Count; i++)
+                    {
+                        var date = Model.Dates[i];
+                        <fieldset class="result">
+                            <legend class="fs-6 mb-1">@date.StartsAt.ToString(format)</legend>
+                            <input type="hidden" name="Votes[@i].DateID" value="@date.DateID" />
+                            @foreach (var choice in Enum.GetValues<VoteChoice>())
+                            {
+                                var inputId = $"date-{date.DateID}-{choice}";
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="Votes[@i].Choice" id="@inputId" value="@choice" required
+                                           checked="@(myVote != null && myVote.Choices.TryGetValue(date.DateID, out var mine) && mine == choice)" />
+                                    <label class="form-check-label" for="@inputId">@choice</label>
+                                </div>
+                            }
+                        </fieldset>
+                    }
+                    <button class="btn btn-brand mt-2">@(myVote == null ? "Vote" : "Change my vote")</button>
+                </form>
+                @if (myVote != null)
+                {
+                    <form asp-action="DeleteVote" asp-route-id="@Model.EventID" method="post" class="mt-2">
+                        <button class="btn btn-link btn-sm p-0">Remove my vote</button>
+                    </form>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@if (Model.Voters?.Count > 0)
+{
+    <section class="panel table-responsive mt-3">
+        <h2>Who voted</h2>
+        <table class="table mb-0 voters">
+            <thead>
+            <tr>
+                <th>Name</th>
+                @foreach (var date in Model.Dates)
+                {
+                    <th>@date.StartsAt.ToString("d MMM, HH:mm")</th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var voter in Model.Voters)
+            {
+                <tr>
+                    <td>@voter.UserName</td>
+                    @foreach (var date in Model.Dates)
+                    {
+                        var answered = voter.Choices.TryGetValue(date.DateID, out var choice);
+                        <td class="@(answered ? "choice-" + choice.ToString().ToLowerInvariant() : "")">@(answered ? choice : "")</td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </section>
+}

@@ -1,14 +1,16 @@
-﻿using System;
 using Core.Entities;
 
 namespace Entities.Concrete
 {
-	public class Date:IEntity
-	{
+    /// <summary>Bir etkinlik için önerilen tarihlerden biri.</summary>
+    public class Date : IEntity
+    {
         public int DateID { get; set; }
-        public DateTime Date1 { get; set; }
-        public DateTime Date2 { get; set; }
-        public DateTime Date3 { get; set; }
+        public DateTime StartsAt { get; set; }
+
+        public int EventID { get; set; }
+        public Event Event { get; set; } = null!;
+
+        public List<Vote> Votes { get; set; } = [];
     }
 }
-

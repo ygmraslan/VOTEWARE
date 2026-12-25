@@ -1,20 +1,15 @@
-﻿using System;
 namespace Core.Utilities.Results
 {
     public class Result : IResult
     {
-        public Result(bool success,string message):this(success)
+        public Result(ErrorType error, string message)
         {
+            Error = error;
             Message = message;
         }
-        public Result(bool success)
-        {
-            Success = success;
-        }
 
-        public bool Success { get; }
-       
+        public bool Success => Error == ErrorType.None;
         public string Message { get; }
+        public ErrorType Error { get; }
     }
 }
-

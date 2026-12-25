@@ -1,0 +1,12 @@
+@model int?
+@{
+    ViewData["Title"] = "Error";
+}
+<h1>@(Model switch { 404 => "Page not found", 403 => "Not allowed", _ => "Something went wrong" })</h1>
+<p>@(Model switch
+{
+    404 => "The event or page may have been deleted.",
+    403 => "Only the organiser can change this event.",
+    _ => "Please try again in a moment."
+})</p>
+<a class="btn btn-brand" asp-controller="Events" asp-action="Index">Back to events</a>

@@ -1,27 +1,41 @@
-﻿using System;
-using System.Linq.Expressions;
 using Core.DataAccess.EntitiyFramework;
 using Core.Entities.Concrete;
 using DataAccess.Abstract;
 using DataAccess.Concrete.EntityFramework.Context;
-using Entities.Concrete;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Concrete.EntityFramework
 {
     public class EfUserDal : EfEntityRepositoryBase<User, VoteWareContext>, IUserDal
     {
+        public EfUserDal(VoteWareContext context) : base(context)
+        {
+        }
+
         public List<OperationClaim> GetClaims(User user)
         {
-            using (var context= new VoteWareContext())
-            {
-                var result = from operationClaim in context.OperationClaims
-                             join userOperationClaim in context.UserOperationClaims
-                             on operationClaim.Id equals userOperationClaim.OperationClaimId
-                             where userOperationClaim.UserId == user.UserID
-                             select new OperationClaim { Id = operationClaim.Id, Name = operationClaim.Name };
-                return result.ToList();
-            }
+            var result = from operationClaim in Context.OperationClaims
+                         join userOperationClaim in Context.UserOperationClaims
+                         on operationClaim.Id equals userOperationClaim.OperationClaimId
+                         where userOperationClaim.UserId == user.UserID
+                         select operationClaim;
+            return result.AsNoTracking().ToList();
+        }
+
+        public void AddClaim(User user, string claimName)
+        {
+            var claim = Context.OperationClaims.SingleOrDefault(c => c.Name == claimName) ?? new OperationClaim { Name = claimName };
+            Context.UserOperationClaims.Add(new UserOperationClaim { UserId = user.UserID, OperationClaim = claim });
+            Context.SaveChanges();
+        }
+
+        // Kullanıcının etkinlikleri kendiliğinden silinir, başka etkinliklere verdiği oylar burada silinir
+        public override void Delete(User entity)
+        {
+            using var transaction = Context.Database.BeginTransaction();
+            Context.Votes.Where(v => v.UserID == entity.UserID).ExecuteDelete();
+            base.Delete(entity);
+            transaction.Commit();
         }
     }
 }
-

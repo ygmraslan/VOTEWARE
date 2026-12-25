@@ -1,9 +1,8 @@
-﻿using System;
 namespace Core.Utilities.Results
 {
-	public interface IDataResult<out T>:IResult
-	{
-		T Data { get; }
-	}
+    public interface IDataResult<out T> : IResult
+    {
+        /// <summary>İşlem başarısızsa boştur.</summary>
+        T? Data { get; }
+    }
 }
-

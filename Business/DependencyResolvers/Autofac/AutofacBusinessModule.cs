@@ -1,16 +1,20 @@
-﻿using System;
-using Autofac;
 using Business.Abstract;
 using Business.Concrete;
+using Core.Entities.Concrete;
 using DataAccess.Abstract;
 using DataAccess.Concrete.EntityFramework;
+using Microsoft.AspNetCore.Identity;
+using global::Autofac;
 
 namespace Business.DependencyResolvers.Autofac
 {
-	public class AutofacBusinessModule:Module
-	{
+    public class AutofacBusinessModule : Module
+    {
         protected override void Load(ContainerBuilder builder)
         {
+            builder.RegisterType<AuthManager>().As<IAuthService>();
+            builder.RegisterInstance(new PasswordHasher<User>()).As<IPasswordHasher<User>>();
+
             builder.RegisterType<UserManager>().As<IUserService>();
             builder.RegisterType<EfUserDal>().As<IUserDal>();
 
@@ -25,4 +29,3 @@ namespace Business.DependencyResolvers.Autofac
         }
     }
 }
-

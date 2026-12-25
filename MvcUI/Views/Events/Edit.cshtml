@@ -1,0 +1,56 @@
+@model EventForUpdateDto
+@{
+    ViewData["Title"] = "Edit event";
+    var detail = (EventDetailDto)ViewData["Event"]!;
+}
+<div class="panel form-panel mb-3">
+    <h1 class="mb-3">Edit event</h1>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="EventName" class="form-label"></label>
+            <input asp-for="EventName" class="form-control" />
+            <span asp-validation-for="EventName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Deadline" class="form-label"></label>
+            <input asp-for="Deadline" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <span asp-validation-for="Deadline" class="text-danger"></span>
+        </div>
+        <button class="btn btn-brand">Save</button>
+        <a class="btn btn-outline-dark" asp-action="Details" asp-route-id="@detail.EventID">Back to event</a>
+    </form>
+</div>
+
+@if (detail.IsOpen)
+{
+    <section class="panel form-panel">
+        <h2>Suggested dates</h2>
+        <ul class="plain">
+            @foreach (var date in detail.Dates)
+            {
+                <li class="d-flex justify-content-between align-items-center result">
+                    @date.StartsAt.ToString("ddd d MMM yyyy, HH:mm")
+                    <form asp-action="DeleteDate" asp-route-id="@date.DateID" asp-route-eventId="@detail.EventID" method="post"
+                          onsubmit="return confirm('Delete this date and its votes?')">
+                        <button class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <form asp-action="AddDate" method="post" class="d-flex gap-2">
+            <input type="hidden" name="EventID" value="@detail.EventID" />
+            <input type="datetime-local" name="StartsAt" class="form-control" required aria-label="New date" />
+            <button class="btn btn-outline-dark text-nowrap">Add date</button>
+        </form>
+    </section>
+}
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

@@ -1,10 +1,9 @@
-﻿using System;
 namespace Core.Utilities.Results
 {
-	public interface IResult
-	{
-		bool Success { get; }
-		string Message { get; }
-	}
+    public interface IResult
+    {
+        bool Success { get; }
+        string Message { get; }
+        ErrorType Error { get; }
+    }
 }
-

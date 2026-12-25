@@ -1,12 +1,14 @@
-﻿using System;
+using System.ComponentModel.DataAnnotations;
 using Core.Entities;
 
 namespace Entities.Dtos
 {
-	public class UserForLoginDto:IDto
-	{
-		public string Email { get; set; }
-		public string Password { get; set; }
-	}
-}
+    public class UserForLoginDto : IDto
+    {
+        [Required, EmailAddress, StringLength(256)]
+        public string Email { get; set; } = "";
 
+        [Required, StringLength(128), DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+    }
+}
